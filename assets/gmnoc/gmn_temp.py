@@ -59,5 +59,11 @@ class GMNLayer(nn.Module):
         Z_out = scatter(Z_agg, edge_index[1], dim=0, reduce='mean', dim_size=Z.size(0))
         m = scatter(msg, edge_index[1], dim=0, reduce='sum', dim_size=h.size(0))
         h_out = self.scalar_mlp(torch.cat((h, m), dim=-1))
+
+        # We optionally return the edge memory (msg, basis or simply msg) for edge-latent Koopman
+        # For simplicity, we can attach the edge representations as an attribute or return them if flagged.
+        if hasattr(self, 'return_edge_memory') and self.return_edge_memory:
+            return Z_out, h_out, msg
+
         return Z_out, h_out
 
